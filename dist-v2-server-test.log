@@ -1,0 +1,3 @@
+Air-ground platform running at http://localhost:3001
+Admin console running at http://localhost:3001/admin/
+SQLite database: F:\Vehicle\dist\v2\data\platform.sqlite

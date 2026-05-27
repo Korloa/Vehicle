@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>空地协同平台后台管理</title>
+  <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+  <aside class="admin-sidebar">
+    <div class="brand">
+      <strong>后台管理系统</strong>
+      <span>SQLite Data Console</span>
+    </div>
+    <nav id="resourceTabs"></nav>
+    <a class="open-front" href="/" target="_blank">打开前台大屏</a>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <div>
+        <h1 id="pageTitle">数据管理</h1>
+        <p id="pageDesc">修改这里的数据后，前台刷新或重新进入页面会读取最新 SQLite 数据。</p>
+      </div>
+      <div class="top-actions">
+        <button id="refreshBtn" type="button">刷新数据</button>
+        <button id="healthBtn" type="button">检查服务</button>
+      </div>
+    </header>
+    <section class="editor-layout">
+      <form id="editForm" class="editor-card"></form>
+      <section class="table-card">
+        <div class="table-head">
+          <strong id="tableTitle">数据列表</strong>
+          <input id="searchInput" type="search" placeholder="搜索当前表">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+    <div id="toast" class="toast"></div>
+  </main>
+  <script src="./admin.js"></script>
+</body>
+</html>
