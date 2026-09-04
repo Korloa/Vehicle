@@ -135,6 +135,22 @@ function createSchema() {
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
   `);
+  // AI 入侵检测告警表（由 server/detector.js 写入，空表不影响原有功能）
+  db.run(`
+    CREATE TABLE IF NOT EXISTS intrusion_alerts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      event_id TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'uav',
+      source_id TEXT NOT NULL DEFAULT '',
+      loc TEXT NOT NULL DEFAULT '',
+      cls TEXT NOT NULL,
+      conf REAL NOT NULL DEFAULT 0,
+      bbox TEXT NOT NULL DEFAULT '[]',
+      snapshot TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'new',
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
 }
 
 function seedIfEmpty() {
@@ -313,11 +329,61 @@ function deleteResource(resource, id) {
   run(`DELETE FROM ${table} WHERE ${key}=?`, [id]);
 }
 
+// ============================= AI 入侵检测告警 =============================
+
+function addIntrusionAlerts(items) {
+  if (!items || !items.length) return [];
+  const ids = [];
+  for (const it of items) {
+    run(
+      `INSERT INTO intrusion_alerts (event_id,source,source_id,loc,cls,conf,bbox,snapshot,status,created_at)
+       VALUES (?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)`,
+      [
+        it.event_id || `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        it.source || 'uav',
+        it.source_id || '',
+        it.loc || '',
+        it.cls,
+        normalizeNumber(it.conf),
+        typeof it.bbox === 'string' ? it.bbox : JSON.stringify(it.bbox || []),
+        it.snapshot || '',
+        it.status || 'new'
+      ]
+    );
+    const row = one('SELECT id FROM intrusion_alerts ORDER BY id DESC LIMIT 1');
+    ids.push(row ? row.id : null);
+  }
+  return ids;
+}
+
+function listIntrusionAlerts(limit = 50) {
+  return all('SELECT * FROM intrusion_alerts ORDER BY id DESC LIMIT ?', [normalizeNumber(limit, 50)]).map(row => ({
+    id: row.id,
+    event_id: row.event_id,
+    source: row.source,
+    source_id: row.source_id,
+    loc: row.loc,
+    cls: row.cls,
+    conf: row.conf,
+    bbox: JSON.parse(row.bbox || '[]'),
+    snapshot: row.snapshot,
+    status: row.status,
+    created_at: row.created_at
+  }));
+}
+
+function ackIntrusionAlert(id, status) {
+  run('UPDATE intrusion_alerts SET status=? WHERE id=?', [status, id]);
+}
+
 module.exports = {
   initDatabase,
   getBootstrap,
   listResource,
   saveResource,
   deleteResource,
+  addIntrusionAlerts,
+  listIntrusionAlerts,
+  ackIntrusionAlert,
   dbPath
 };

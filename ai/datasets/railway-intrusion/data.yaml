@@ -1,0 +1,15 @@
+# 铁路沿线入侵检测数据集：person(人员) / vehicle(车辆) / animal(动物)
+# images 与 labels 同名对应；labels 为 YOLO 格式 <class_id> <cx> <cy> <w> <h>(0~1 归一化)。
+# 该文件可用 ai/split_dataset.py 自动生成，也可手工标注后自建。
+# 路径相对本文件所在目录解析。
+
+path: .
+train: images/train
+val: images/val
+test: images/test
+
+# class_id 须与 labels/*.txt 中的序号一一对应
+names:
+  0: person
+  1: vehicle
+  2: animal

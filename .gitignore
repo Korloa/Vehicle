@@ -2,3 +2,11 @@ node_modules
 dist
 .sixth
 backups
+
+# Python / AI
+__pycache__/
+*.pyc
+ai/runs/
+ai/raw_data/
+reports/detections/
+data/*.sqlite

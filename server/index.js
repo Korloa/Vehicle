@@ -1,6 +1,7 @@
 const path = require('path');
 const express = require('express');
 const database = require('./database');
+const detector = require('./detector');
 
 const rootDir = path.resolve(__dirname, '..');
 const port = Number(process.env.PORT || 3001);
@@ -26,6 +27,10 @@ async function main() {
       next(error);
     }
   });
+
+  // 入侵检测接入（需 Python 推理服务 ai/deploy/inference_service.py 配合）
+  //   POST /api/detect | GET/PATCH /api/intrusion/alerts | GET /api/ai/status
+  app.use('/api', detector);
 
   app.get('/api/admin/:resource', (req, res, next) => {
     try {
